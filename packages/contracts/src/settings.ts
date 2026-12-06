@@ -919,8 +919,20 @@ export const HermesSettings = makeProviderSettingsSchema(
         providerSettingsForm: { control: "switch" },
       }),
     ),
+    meetingsUrl: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Meetings URL",
+        description:
+          "Address of your Hermes Meetings page, e.g. https://studio.example.ts.net:9443/. When set, a Meetings item in the sidebar opens it. Leave empty to hide it. Use https (http only on localhost) and no token, query or #fragment.",
+        providerSettingsForm: {
+          placeholder: "https://host:9443/",
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
   },
-  { order: ["binaryPath", "t3SubagentsOnly"] },
+  { order: ["binaryPath", "t3SubagentsOnly", "meetingsUrl"] },
 );
 export type HermesSettings = typeof HermesSettings.Type;
 

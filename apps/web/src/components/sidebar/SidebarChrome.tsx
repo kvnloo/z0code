@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+  VideoIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -7,6 +13,8 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { Z0_BRAND, rebrandText } from "@t3tools/z0-brand";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
+import { useHermesMeetingsUrl } from "../../hermesMeetings";
+import { ensureLocalApi } from "../../localApi";
 import { shortcutLabelForCommand } from "../../keybindings";
 import {
   navigateHistory,
@@ -268,6 +276,14 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigateToMainApp();
   };
 
+  // Opens the operator-configured Hermes Meetings page; the page itself asks for the token and Join.
+  const hermesMeetingsUrl = useHermesMeetingsUrl();
+  const handleMeetingsClick = () => {
+    if (hermesMeetingsUrl === null) return;
+    closeMobileSidebar();
+    void ensureLocalApi().shell.openExternal(hermesMeetingsUrl);
+  };
+
   return (
     <SidebarMenu className="flex-row items-center">
       {isOnUtilityPage ? (
@@ -305,6 +321,13 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Usage`}
             onClick={handleUsageClick}
           />
+          {hermesMeetingsUrl === null ? null : (
+            <SidebarUtilityItem
+              icon={<VideoIcon />}
+              label={gt({ context: "sidebar link that opens the Hermes Meetings page" })`Meetings`}
+              onClick={handleMeetingsClick}
+            />
+          )}
         </>
       )}
       <SidebarThreadUndoNotice />
